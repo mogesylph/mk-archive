@@ -1,2 +1,47 @@
 # mk-archive
-Fan-made karaoke stream archive for Makura Yuzuha.
+
+柚羽まくらさんの歌枠配信を記録する非公式ファンサイトです。初期版では最新4配信と全期間の集計を表示します。「さらに表示」で8配信ずつ追加でき、カードを選ぶとYouTubeが新しいタブで開きます。同日の配信は入力に登場した順に並びます。
+
+## セットアップと表示
+
+Node.js 20.0以降（動作確認は22.14）、npm、ローカル表示用のPython 3.8以降を用意し、リポジトリ直下で実行します。
+
+```sh
+npm ci
+npm run build:data
+npm test
+npm start
+```
+
+[ローカルのトップページ](http://127.0.0.1:8080/) を開きます。終了は Ctrl+C です。ES Modules と JSON の読み込みには HTTP が必要です。サムネイル取得にはインターネット接続を使い、取得できない場合は車窓の画像を表示します。
+
+## データ更新
+
+1. スプレッドシートから UTF-8（BOM可）で書き出し、標準入力ファイル `source/songs.tsv` を更新します。
+2. `npm run build:data` で `docs/data/songs.json` を再生成します。別ファイルの場合は `npm run build:data -- source/songs.csv` のように指定します。出力先は共通です。
+3. エラーがあれば表示された入力行を確認します。変換失敗時は既存のJSONを保持します。生成物は手で編集せず、元データの修正後に再変換してください。
+4. `npm test` とローカル表示で日付・曲数・リンクを確認します。サーバー起動中は再変換後にブラウザを再読み込みします。
+
+拡張子が `.tsv` ならタブ、`.csv` ならカンマで区切ります。区切り文字や改行を含むセルはダブルクォートで囲み、セル内のダブルクォートは2個重ねます。空行は無視します。
+
+ヘッダーなしの場合は次の順で8列が必要です。ヘッダーを付ける場合は各項目を1回ずつ指定し、列を並べ替えられます。列名の前後空白と英字の大小は区別しません。
+
+| 順 | 列名 | 別名 |
+|---|---|---|
+| 1 | 配信日 | 日付、date |
+| 2 | 配信タイトル | タイトル、streamTitle |
+| 3 | YouTube URL | YouTubeURL、動画URL、url |
+| 4 | 曲順 | trackNo |
+| 5 | 開始時刻 | 開始時間、start |
+| 6 | 終了時刻 | 終了時間、end |
+| 7 | 曲名 | song |
+| 8 | アーティスト名 | アーティスト、artist |
+
+日付は `2026/08/24` または `2026-08-24`、時刻は `H:MM:SS` または `MM:SS` で記入します。終了時刻だけは空欄にできます。曲順は動画内で重複しない正の整数です。YouTubeの watch、youtu.be、live、embed、shorts 形式に対応します。詳細は [機能仕様書](specification/SPEC.md) を参照してください。
+
+## ファイル構成と公開
+
+- `scripts/convert-csv.js` が変換を担当します。開発依存の csv-parse は変換とテストでのみ使用します。
+- `test/convert.test.js` で入力検証、出力保護、配信集計をテストします。
+- `docs/index.html`、`docs/css/style.css`、`docs/js/` が画面を構成します。背景は `docs/images/train.jpg` の差し替えで変更できます。
+- 公開時は生成済みJSONを含む `docs/` を用意し、公開の承認後に GitHub Pages の Settings → Pages で「Deploy from a branch」、`main`、`/docs` を指定します。公開先ではビルドやバックエンドは不要です。

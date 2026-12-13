@@ -1,0 +1,133 @@
+:root {
+  color-scheme: dark;
+  --gold: #ffda88;
+  --muted: #ccd6ed;
+  --line: #a1b7e34a;
+  --serif: "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  color: #f7f6ff;
+  background: radial-gradient(ellipse at 15% 40%, #173256, transparent 55%),
+    radial-gradient(ellipse at 90% 65%, #29254b, transparent 48%), #0c172e;
+  font: 15px/1.7 system-ui, sans-serif;
+}
+.wrap { width: min(91%, 1200px); margin: auto; }
+a { text-decoration: none; color: inherit; }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+header { background: #121e37; border-bottom: 1px solid var(--line); }
+.bar, .brand, nav, .meta, h2 { display: flex; align-items: center; }
+.bar { justify-content: space-between; flex-wrap: wrap; }
+.brand { gap: 10px; padding: 12px 0; font: 20px/1.2 var(--serif); letter-spacing: .13em; }
+.brand svg { color: var(--gold); }
+.brand small { display: block; font: 14px Georgia, serif; letter-spacing: .09em; }
+nav { gap: clamp(18px, 3vw, 46px); font-size: 14px; }
+nav a { padding: 12px 0; }
+nav a:hover, #about a, body:not(:has(section:target)) nav a:first-child,
+body:has(#streams:target) [href="#streams"]:not(.action),
+body:has(#numbers:target) [href="#numbers"], body:has(#about:target) [href="#about"] {
+  color: var(--gold);
+  box-shadow: 0 2px var(--gold);
+}
+.hero {
+  background: linear-gradient(90deg, #09142eed, #0c183ab5 34%, transparent 64%),
+    url('../images/train.jpg') 75% 46% / cover;
+  display: grid;
+  min-height: clamp(340px, 28vw, 500px);
+  border-bottom: 1px solid var(--line);
+}
+.hero .wrap { padding: 34px 0 34px 6%; }
+h1 { margin: 0; font: 500 clamp(34px, 3.5vw, 60px)/1.32 var(--serif); letter-spacing: .14em; }
+h1 span { font-size: .8em; }
+.hero p { margin: 16px 0 22px; letter-spacing: .06em; text-shadow: 0 1px 5px #000; }
+.action, button {
+  display: inline-flex;
+  gap: 24px;
+  align-items: center;
+  border-radius: 30px;
+  padding: 0 25px;
+  min-height: 46px;
+  font: 600 14px system-ui, sans-serif;
+  letter-spacing: .06em;
+  cursor: pointer;
+}
+.action { color: #182344; background: linear-gradient(110deg, #dae6ff, #bba7ef); }
+.action span { font-size: 20px; }
+section { padding: 32px 0 8px; }
+h2 { gap: 18px; margin: 0 0 20px; font: 500 14px var(--serif); letter-spacing: .06em; }
+i { font: italic 29px Georgia, serif; position: relative; letter-spacing: .02em; }
+i::after { content: ""; position: absolute; left: 0; bottom: -6px; width: 45px; height: 2px; background: var(--gold); }
+ul, dl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; padding: 0; margin: 0; list-style: none; }
+li a, dl {
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #45477787, #203654ba);
+}
+li a { display: block; height: 100%; }
+li a:hover, button:hover { border-color: var(--gold); }
+.action:hover { filter: brightness(1.1); }
+.preview {
+  position: relative;
+  aspect-ratio: 16/9;
+  background: url('../images/train.jpg') right center / cover;
+}
+img { display: block; width: 100%; height: 100%; object-fit: cover; position: absolute; }
+.preview::after {
+  content: "";
+  position: absolute;
+  bottom: 10px;
+  right: 12px;
+  padding: 8px 10px;
+  background: #080d21bf;
+  width: 14px;
+  height: 14px;
+  border-radius: 10px;
+}
+.preview::before {
+  content: "";
+  position: absolute;
+  bottom: 19px;
+  right: 23px;
+  border: solid transparent;
+  border-width: 6px 0 6px 10px;
+  border-left-color: white;
+  z-index: 1;
+}
+.meta { margin: 12px 15px 6px; justify-content: space-between; font-size: 14px; color: var(--muted); }
+.meta span { color: var(--gold); }
+h3 { margin: 0 14px 18px; font-size: 15px; line-height: 1.65; font-weight: 500; overflow-wrap: anywhere; }
+button { background: #233554; border: 1px solid var(--line); color: inherit; margin: 22px auto 0; }
+button:not([hidden]) { display: flex; }
+[hidden] { display: none; }
+dl { text-align: center; padding: 22px 0; gap: 0; }
+dl div + div { border-left: 1px solid var(--line); }
+dt, #about p { color: var(--muted); font-size: 14px; }
+dd { margin: 0; }
+b { font: 32px Georgia, serif; }
+#about { padding-bottom: 48px; }
+#about a { display: inline-block; padding: 10px 0; }
+@media (max-width: 950px) {
+  ul { grid-template-columns: repeat(2, 1fr); }
+  .hero .wrap { padding-left: 2%; }
+}
+@media (max-width: 740px) {
+  .bar { justify-content: center; }
+  nav { width: 100%; justify-content: space-between; font-size: clamp(11px, 3.2vw, 14px); gap: 3px; }
+  .brand { padding-bottom: 2px; }
+  .hero {
+    background: linear-gradient(0deg, #0a1635fa, #0d1936c9 38%, transparent 72%),
+      url('../images/train.jpg') 74% top / auto 285px no-repeat, #0a1635;
+  }
+  .hero .wrap { text-align: center; padding: 166px 0 24px; }
+  h1 { font-size: 30px; }
+  .hero p { font-size: 14px; margin: 10px 0 16px; }
+  i { font-size: 24px; }
+  h2 { gap: 12px; font-size: 13px; }
+  dl { grid-template-columns: 1fr 1fr; row-gap: 20px; }
+  dl div:nth-child(3) { border: none; }
+}
+@media (max-width: 560px) {
+  ul { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>柚羽まくら 歌唱アーカイブ</title>
+  <meta name="description" content="柚羽まくらさんの歌枠配信と歌唱曲を記録する非公式ファンサイトです。">
+  <link rel="stylesheet" href="./css/style.css">
+  <script type="module" src="./js/app.js"></script>
+</head>
+<body id="home">
+  <header>
+    <div class="wrap bar">
+      <a href="#home" class="brand">
+        <svg width="38" height="38" viewBox="0 0 40 40" fill="currentColor" aria-hidden="true">
+          <path d="M18 3A17 17 0 1 0 37 25A15 15 0 0 1 18 3"/>
+          <path d="M31 1q0 6 5 6-5 0-5 6 0-6-5-6 5 0 5-6M25 9v11c-6 5-10-2-3-4l1.5.1V9z"/>
+        </svg>
+        <span>柚羽まくら<small>Song Archive</small></span>
+      </a>
+      <nav aria-label="メインメニュー">
+        <a href="#home">ホーム</a>
+        <a href="#streams">歌枠一覧</a>
+        <a href="#numbers">集計データ</a>
+        <a href="#about">このサイトについて</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <div class="hero">
+      <div class="wrap">
+        <h1>柚羽まくら<br><span>歌唱アーカイブ</span></h1>
+        <p>歌ってきた楽曲と歌枠配信を記録する<br>ファンメイドのアーカイブサイトです。</p>
+        <a class="action" href="#streams">最新の歌枠を見る <span aria-hidden="true">↓</span></a>
+      </div>
+    </div>
+    <div class="wrap">
+      <section id="streams">
+        <h2><i lang="en">Latest Streams</i> 最新の歌枠</h2>
+        <p id="status" role="status">配信を読み込んでいます…</p>
+        <noscript>歌枠の表示にはJavaScriptを有効にしてください。</noscript>
+        <ul id="cards"></ul>
+        <button id="more" type="button" hidden>さらに表示 <span aria-hidden="true">＋</span></button>
+      </section>
+      <section id="numbers" hidden>
+        <h2><i lang="en">Numbers</i> 集計データ（全期間）</h2>
+        <dl>
+          <div><dt>歌枠配信数</dt><dd><b id="streamCount"></b> 本</dd></div>
+          <div><dt>総歌唱回数</dt><dd><b id="total"></b> 回</dd></div>
+          <div><dt>歌唱曲数</dt><dd><b id="songCount"></b> 曲</dd></div>
+          <div><dt>アーティスト数</dt><dd><b id="artistCount"></b> 組</dd></div>
+        </dl>
+      </section>
+      <section id="about">
+        <h2><i lang="en">About</i> このサイトについて</h2>
+        <p>柚羽まくらさんのYouTube歌枠配信をもとに、手作業で記録・更新している非公式ファンサイトです。<br>ご本人・所属先・YouTubeの公式サービスではありません。記録には誤りや漏れがある場合があります。</p>
+        <a href="#home">ページ上部へ ↑</a>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

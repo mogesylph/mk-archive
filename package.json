@@ -1,0 +1,16 @@
+{
+  "name": "mk-archive",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build:data": "node scripts/convert-csv.js",
+    "test": "node --test",
+    "start": "python3 -m http.server 8080 --bind 127.0.0.1 --directory docs"
+  },
+  "devDependencies": {
+    "csv-parse": "^6.2.1"
+  }
+}
