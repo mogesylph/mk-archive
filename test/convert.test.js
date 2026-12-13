@@ -4,6 +4,7 @@ import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { build, convert } from '../scripts/convert-csv.js';
+import { formatGenerationDate } from '../docs/js/data.js';
 import { summarize } from '../docs/js/archive.js';
 
 const row = ['2024/02/29', '歌枠', 'https://www.youtube.com/watch?v=BfftC3jWX5w', '1', '0:08:18', '12:13', ' うた ', 'みきとP'];
@@ -31,12 +32,19 @@ test('YouTubeの配信URLと0秒', () => {
   assert.deepEqual(csv(fields), [{ ...expected, start: 0 }]);
 });
 
+test('開始時刻の空欄は0秒と同じ整数で保存し、終了時刻の検証を維持する', () => {
+  const blank = row.with(4, '').with(5, '');
+  assert.deepEqual(csv(blank), [{ ...expected, start: 0, end: null }]);
+  assert.deepEqual(convert(blank.join('\t'), 'songs.tsv'), csv(blank.with(4, '00:00')));
+  assert.throws(() => csv(blank.with(5, '00:00')), /1行目.*終了時刻/);
+});
+
 test('不正な値は行番号付きで拒否', () => {
   for (const [column, values] of [
     [0, ['2023/02/29', '2024/13/01', '2024/02-01']],
     [1, [' ']], [6, ['']], [7, ['']],
     [2, ['https://youtube.com.evil/watch?v=BfftC3jWX5w', 'https://youtu.be/short', 'https://youtu.be/BfftC3jWX5!', 'javascript:alert(1)']],
-    [3, ['0', '-1', '1.1', '1e2']], [4, ['00:60', '0:60:00', '1:2:3', '']],
+    [3, ['0', '-1', '1.1', '1e2']], [4, ['00:60', '0:60:00', '1:2:3', ' ', '----']],
     [5, ['08:18', '08:17', '12:61']],
   ]) {
     for (const value of values) assert.throws(() => csv(row.with(column, value)), /1行目/);
@@ -59,16 +67,22 @@ test('複数行のセルと空行の後も元ファイルの行番号を示す',
   }
 });
 
-test('変換失敗時に既存のJSONを保持', t => {
+test('変換成功時にUTCの生成日時を記録し、失敗時は両方のJSONを保持', t => {
   const dir = mkdtempSync(join(tmpdir(), 'songs-'));
   t.after(() => rmSync(dir, { recursive: true }));
   const input = join(dir, 'songs.csv');
   const output = join(dir, 'data/songs.json');
   writeFileSync(input, row.join(','));
+  const metadata = join(dir, 'data/metadata.json');
+  const before = Date.now();
   assert.equal(build(input, output), 1);
+  const { generatedAt } = JSON.parse(readFileSync(metadata));
+  assert.equal(new Date(generatedAt).toISOString(), generatedAt);
+  assert.ok(Date.parse(generatedAt) >= before && Date.parse(generatedAt) <= Date.now());
   writeFileSync(input, 'invalid');
   assert.throws(() => build(input, output), /1行目/);
   assert.deepEqual(JSON.parse(readFileSync(output)), [expected]);
+  assert.deepEqual(JSON.parse(readFileSync(metadata)), { generatedAt });
 });
 
 test('8,000件を配信ごとに集約し、日付降順、同日は入力順で表示', () => {
@@ -87,4 +101,30 @@ test('引用符内のCRLFを1改行として数える', () => {
   const prefix = '\r\n' + row.with(6, '"曲\r\n名"').join(',') + '\r\n\r\n';
   assert.throws(() => convert(prefix + 'x', 'a.csv'), /5行目.*8列/);
   assert.throws(() => convert(prefix + '"未完', 'a.csv'), /5行目.*引用符/);
+});
+
+test('CSV・TSVのミニファイ出力は整形版と件数・順序・文字列を含む全値が一致する', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'songs-'));
+  t.after(() => rmSync(dir, { recursive: true }));
+  const output = join(dir, 'songs.json');
+  const records = [expected, { ...expected, trackNo: 2, song: '雪, 月\n花　♪', end: null }];
+  const pretty = JSON.stringify(records, null, 2) + '\n';
+  for (const [extension, delimiter] of [['csv', ','], ['tsv', '\t']]) {
+    const input = join(dir, 'songs.' + extension);
+    const second = row.with(3, '2').with(5, '').with(6, '"雪, 月\n花　♪"');
+    writeFileSync(input, [row, second].map(fields => fields.join(delimiter)).join('\n'));
+    assert.equal(build(input, output), records.length);
+    const compact = readFileSync(output, 'utf8');
+    assert.equal(compact, JSON.stringify(records));
+    assert.equal(JSON.parse(compact).length, JSON.parse(pretty).length);
+    assert.deepEqual(JSON.parse(compact), JSON.parse(pretty));
+  }
+});
+
+test('生成日時を日本時間の年月日に変換し、欠損・不正な日時は表示しない', () => {
+  assert.equal(formatGenerationDate('2026-12-31T14:59:59.999Z'), '2026.12.31');
+  assert.equal(formatGenerationDate('2026-12-31T15:00:00.000Z'), '2027.01.01');
+  for (const value of [undefined, null, '', 0, 'invalid', '2026-02-30T00:00:00.000Z']) {
+    assert.equal(formatGenerationDate(value), null);
+  }
 });

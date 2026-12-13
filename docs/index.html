@@ -20,43 +20,130 @@
       </a>
       <nav aria-label="メインメニュー">
         <a href="#home">ホーム</a>
+        <a href="#search">曲を探す</a>
         <a href="#streams">歌枠一覧</a>
         <a href="#numbers">集計データ</a>
-        <a href="#about">このサイトについて</a>
+        <a href="#about">サイトについて</a>
       </nav>
     </div>
   </header>
   <main>
-    <div class="hero">
+    <div data-view="home">
+      <div class="hero">
+        <div class="wrap">
+          <h1>柚羽まくら<br><span>歌唱アーカイブ</span></h1>
+          <p>歌ってきた楽曲と歌枠配信を記録する<br>ファンメイドのアーカイブサイトです。</p>
+          <a class="action" href="#latest">最新の歌枠を見る <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
       <div class="wrap">
-        <h1>柚羽まくら<br><span>歌唱アーカイブ</span></h1>
-        <p>歌ってきた楽曲と歌枠配信を記録する<br>ファンメイドのアーカイブサイトです。</p>
-        <a class="action" href="#streams">最新の歌枠を見る <span aria-hidden="true">↓</span></a>
+        <section id="latest">
+          <h2><i lang="en">Latest Streams</i> 最新の歌枠</h2>
+          <p id="status" role="status">配信を読み込んでいます…</p>
+          <noscript>歌枠の表示にはJavaScriptを有効にしてください。</noscript>
+          <ul id="cards" class="cards"></ul>
+          <button id="more" type="button" hidden>さらに表示 <span aria-hidden="true">＋</span></button>
+        </section>
+        <section id="homeNumbers" hidden>
+          <h2><i lang="en">Numbers</i> 集計データ（全期間） <a href="#numbers">ランキングへ →</a></h2>
+          <dl>
+            <div><dt>歌枠配信数</dt><dd><b id="streamCount"></b> 本</dd></div>
+            <div><dt>総歌唱回数</dt><dd><b id="total"></b> 回</dd></div>
+            <div><dt>歌唱曲数</dt><dd><b id="songCount"></b> 曲</dd></div>
+            <div><dt>アーティスト数</dt><dd><b id="artistCount"></b> 組</dd></div>
+          </dl>
+        </section>
+        <section id="about">
+          <h2><i lang="en">About</i> このサイトについて</h2>
+          <p>柚羽まくらさんのYouTube歌枠配信をもとに、歌唱楽曲やタイムスタンプを手作業で記録・公開している非公式ファンサイトです。</p>
+          <p>ご本人・所属先・YouTubeとは関係のない個人制作のサイトです。</p>
+          <p>掲載情報には誤りや漏れがある場合があります。あらかじめご了承ください。</p>
+          <a href="#home">ページ上部へ ↑</a>
+        </section>
       </div>
     </div>
-    <div class="wrap">
-      <section id="streams">
-        <h2><i lang="en">Latest Streams</i> 最新の歌枠</h2>
-        <p id="status" role="status">配信を読み込んでいます…</p>
-        <noscript>歌枠の表示にはJavaScriptを有効にしてください。</noscript>
-        <ul id="cards"></ul>
-        <button id="more" type="button" hidden>さらに表示 <span aria-hidden="true">＋</span></button>
+    <section class="wrap page" data-view="search" hidden>
+      <h1><i lang="en">Song Search</i> 曲を探す</h1>
+      <form id="filters" role="search">
+        <label>フリーワード
+          <input type="search" name="query" placeholder="曲名・アーティスト・配信タイトル">
+        </label>
+        <label>アーティスト
+          <select name="artist"><option value="">すべて</option></select>
+        </label>
+        <label>配信年
+          <select name="year"><option value="">全期間</option></select>
+        </label>
+        <label>並び順
+          <select name="sort">
+            <option value="newest">新しい順</option>
+            <option value="oldest">古い順</option>
+            <option value="song">曲名順</option>
+            <option value="artist">アーティスト順</option>
+          </select>
+        </label>
+        <button type="reset">条件をクリア</button>
+      </form>
+      <p id="resultCount" role="status" tabindex="-1"></p>
+      <ul class="tracks" id="results"></ul>
+      <div id="pager">
+        <button id="prev">前へ</button>
+        <span id="pageNumber"></span>
+        <button id="next">次へ</button>
+      </div>
+    </section>
+    <section class="wrap page" data-view="streams" hidden>
+      <h1><i lang="en">Archive</i> 歌枠一覧</h1>
+      <div class="archive-filter">
+        <label>配信年 <select id="archiveYear"><option value="">全期間</option></select></label>
+        <span id="archiveCount" role="status"></span>
+      </div>
+      <ul class="cards" id="archiveCards"></ul>
+      <button id="archiveMore" hidden>さらに表示 ＋</button>
+    </section>
+    <section class="wrap page" data-view="setlist" hidden>
+      <h1><i lang="en">Setlist</i> セットリスト</h1>
+      <div id="detail"></div>
+      <a class="back" href="#streams">歌枠一覧へ →</a>
+    </section>
+    <section class="wrap page" data-view="numbers" hidden>
+      <div class="stats-header">
+        <h1><i lang="en">Numbers</i> 集計データ</h1>
+        <label>配信年 <select id="statsYear"><option value="">全期間</option></select></label>
+      </div>
+      <dl id="statsSummary" aria-live="polite">
+        <div><dt>総歌唱回数</dt><dd><b></b> 回</dd></div>
+        <div><dt>歌枠配信数</dt><dd><b></b> 本</dd></div>
+        <div><dt>歌唱曲数</dt><dd><b></b> 曲</dd></div>
+        <div><dt>アーティスト数</dt><dd><b></b> 組</dd></div>
+      </dl>
+      <p class="stats-note">配信日を基準に、1回歌うごとに1件と数えます。再生数や人気投票による順位ではありません。曲名・アーティスト名を選ぶと歌唱履歴を確認できます。</p>
+      <div class="rankings">
+        <section id="songRanking">
+          <h2>曲ランキング</h2>
+          <ol></ol>
+          <button hidden>さらに表示 ＋</button>
+        </section>
+        <section id="artistRanking">
+          <h2>アーティストランキング</h2>
+          <ol></ol>
+          <button hidden>さらに表示 ＋</button>
+        </section>
+      </div>
+      <section class="trend">
+        <h2></h2>
+        <ul></ul>
       </section>
-      <section id="numbers" hidden>
-        <h2><i lang="en">Numbers</i> 集計データ（全期間）</h2>
-        <dl>
-          <div><dt>歌枠配信数</dt><dd><b id="streamCount"></b> 本</dd></div>
-          <div><dt>総歌唱回数</dt><dd><b id="total"></b> 回</dd></div>
-          <div><dt>歌唱曲数</dt><dd><b id="songCount"></b> 曲</dd></div>
-          <div><dt>アーティスト数</dt><dd><b id="artistCount"></b> 組</dd></div>
-        </dl>
-      </section>
-      <section id="about">
-        <h2><i lang="en">About</i> このサイトについて</h2>
-        <p>柚羽まくらさんのYouTube歌枠配信をもとに、手作業で記録・更新している非公式ファンサイトです。<br>ご本人・所属先・YouTubeの公式サービスではありません。記録には誤りや漏れがある場合があります。</p>
-        <a href="#home">ページ上部へ ↑</a>
-      </section>
-    </div>
+    </section>
+    <section class="wrap page" data-view="history" hidden>
+      <h1><i lang="en">History</i> 歌唱履歴</h1>
+      <a class="back" id="backToStats" href="#numbers">← 集計データへ</a>
+      <h2 id="historyTitle"></h2>
+      <p id="historyCount"></p>
+      <ul class="tracks" id="historyTracks"></ul>
+      <button id="historyMore" hidden>さらに表示 ＋</button>
+    </section>
   </main>
+  <footer hidden>データ最終更新：<time id="generatedAt"></time></footer>
 </body>
 </html>

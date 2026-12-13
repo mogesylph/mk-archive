@@ -1,5 +1,5 @@
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
-import { dirname, extname } from 'node:path';
+import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, extname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parse } from 'csv-parse/sync';
 
@@ -65,7 +65,7 @@ function convertRow(row) {
   check(streamTitle.trim() && song.trim() && artist.trim(), '配信タイトル・曲名・アーティスト名は必須です');
   const trackNo = Number(row.trackNo);
   check(/^\d+$/.test(row.trackNo) && Number.isSafeInteger(trackNo) && trackNo > 0, '曲順は正の整数です');
-  const start = seconds(row.start, '開始時刻');
+  const start = row.start === '' ? 0 : seconds(row.start, '開始時刻');
   const end = row.end === '' ? null : seconds(row.end, '終了時刻');
   check(end === null || end > start, '終了時刻は開始時刻より後にしてください');
   return {
@@ -134,9 +134,17 @@ export function build(input, output) {
   const text = new TextDecoder('utf-8', { fatal: true }).decode(readFileSync(input));
   const songs = convert(text, input);
   mkdirSync(dirname(output), { recursive: true });
-  const temporary = output + '.' + process.pid + '.tmp';
-  writeFileSync(temporary, JSON.stringify(songs, null, 2) + '\n');
-  renameSync(temporary, output);
+  const metadata = join(dirname(output), 'metadata.json');
+  const suffix = '.' + process.pid + '.tmp';
+  try {
+    writeFileSync(output + suffix, JSON.stringify(songs));
+    writeFileSync(metadata + suffix, JSON.stringify({ generatedAt: new Date().toISOString() }));
+    renameSync(output + suffix, output);
+    renameSync(metadata + suffix, metadata);
+  } finally {
+    rmSync(output + suffix, { force: true });
+    rmSync(metadata + suffix, { force: true });
+  }
   return songs.length;
 }
 
