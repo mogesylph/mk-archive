@@ -96,7 +96,13 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; position: ab
 }
 .meta { margin: 12px 15px 6px; justify-content: space-between; font-size: 14px; color: var(--muted); }
 .meta span { color: var(--gold); }
-h3 { margin: 0 14px 18px; font-size: 15px; line-height: 1.65; font-weight: 500; overflow-wrap: anywhere; }
+.card-title {
+  display: block;
+  margin: 0 14px 18px;
+  font: 500 15px/1.65 system-ui, sans-serif;
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+}
 button { background: #233554; border: 1px solid var(--line); color: inherit; margin: 22px auto 0; }
 button:not([hidden]) { display: flex; }
 [hidden] { display: none; }

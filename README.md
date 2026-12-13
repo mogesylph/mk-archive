@@ -68,3 +68,19 @@ npm start
 - `test/convert.test.js` で入力検証、出力保護、配信集計をテストします。`test/search.test.js` で検索、ページ分割、セットリスト、再生URLを検証します。
 - `docs/index.html`、`docs/css/style.css`、`docs/js/` が画面を構成します。背景は `docs/images/train.jpg` の差し替えで変更できます。
 - 公開時は生成済みJSONを含む `docs/` を用意し、公開の承認後に GitHub Pages の Settings → Pages で「Deploy from a branch」、`main`、`/docs` を指定します。公開先ではビルドやバックエンドは不要です。
+
+## 検索エンジンと共有カード
+
+正規URLは [https://mogesylph.github.io/mk-archive/](https://mogesylph.github.io/mk-archive/) です。画面切り替えに使う `#search` や `#setlist/…` は同じHTML内の表示状態なので、`docs/sitemap.xml` にはトップページだけを登録しています。曲や配信を追加するたびにサイトマップを更新する必要はありません。
+
+OGPとXの共有カードには `docs/images/train.jpg` を使います。画像を差し替えたら、`docs/index.html` の画像URL・種類・寸法・代替テキストも確認してください。公開先を移す場合はcanonical、OGP、X、JSON-LD、サイトマップの絶対URLをまとめて更新します。
+
+Googleが参照する [robots.txtの配置場所](https://developers.google.com/crawling/docs/robots-txt/robots-txt-spec?hl=ja) はホスト直下の `https://mogesylph.github.io/robots.txt` です。このプロジェクトの `docs/` は `/mk-archive/` に公開されるため、ここには配置しません。
+
+### Google Search Consoleへの登録
+
+1. 公開後、トップページと [sitemap.xml](https://mogesylph.github.io/mk-archive/sitemap.xml) がログインなしで開けることを確認します。
+2. [Google Search Console](https://search.google.com/search-console/) で「プロパティを追加」を開き、「URL プレフィックス」に `https://mogesylph.github.io/mk-archive/` を入力します。
+3. [所有権の確認](https://support.google.com/webmasters/answer/9008080?hl=ja) で「HTML タグ」を選び、発行された確認用metaタグを `docs/index.html` の `<head>` 内に貼り付けます。GitHub Pagesに反映されたら「確認」を押し、確認後もタグを残します。すでに確認済みなら省略できます。
+4. 「サイトマップ」でプロパティURLに続く欄に `sitemap.xml` を入力し、送信先が上記の公開URLと一致することを確認して送信します。[サイトマップ レポート](https://support.google.com/webmasters/answer/7451001?hl=ja) で読み込み結果を確認します。
+5. 「URL 検査」で正規URLを検査し、必要に応じて「公開 URL をテスト」「インデックス登録をリクエスト」を使います。送信してもインデックス登録や検索順位は保証されません。

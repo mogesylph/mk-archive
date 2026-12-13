@@ -35,11 +35,11 @@ function streamMeta({ date, tracks }) {
   return meta;
 }
 
-function createCard(stream) {
+function createCard(stream, heading) {
   const item = element('li');
   const link = element('a');
   link.href = '#setlist/' + stream.videoId;
-  link.append(preview(stream.videoId), streamMeta(stream), element('h3', stream.streamTitle));
+  link.append(preview(stream.videoId), streamMeta(stream), element(heading, stream.streamTitle, 'card-title'));
   link.setAttribute('aria-label', `${stream.date} ${stream.streamTitle} ${stream.tracks.size}曲のセットリスト`);
   item.append(link);
   return item;
@@ -50,7 +50,8 @@ function setupCards(cards, more, streams, yearSelect) {
   function showNext() {
     const start = cards.childElementCount;
     const size = yearSelect ? 24 : start ? 8 : 4;
-    cards.append(...visible.slice(start, start + size).map(createCard));
+    const heading = yearSelect ? 'h2' : 'h3';
+    cards.append(...visible.slice(start, start + size).map(stream => createCard(stream, heading)));
     more.hidden = cards.childElementCount >= visible.length;
     if (start) cards.children[start].querySelector('a').focus();
   }
